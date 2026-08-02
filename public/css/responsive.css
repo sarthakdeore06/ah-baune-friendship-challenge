@@ -1,0 +1,30 @@
+/* Mobile-first base already lives in components.css / base.css.
+   These breakpoints widen the canvas for larger screens without
+   changing the core interaction model. */
+
+@media (min-width: 480px) {
+  .target-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+@media (min-width: 640px) {
+  :root { --max-width: 720px; }
+  .target-grid { grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .stat-grid { grid-template-columns: repeat(4, 1fr); }
+  .chip-tray { position: sticky; bottom: 0; border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+}
+
+@media (min-width: 900px) {
+  :root { --max-width: 880px; }
+  .target-grid { grid-template-columns: repeat(5, 1fr); }
+
+  .app-shell { justify-content: center; }
+
+  #screen-game { padding-bottom: 140px; }
+}
+
+@media (hover: hover) {
+  .btn-primary:hover { transform: translateY(-2px); }
+  .chip:hover:not(.is-dragging) { transform: translateY(-3px); box-shadow: var(--shadow-glow-violet); }
+  .lb-row:hover { border-color: var(--glass-border-strong); }
+  .badge:hover { transform: translateY(-3px); }
+}

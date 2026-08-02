@@ -1,0 +1,67 @@
+:root {
+  /* ---- Color: deep-space void + neon signal palette ---- */
+  --void-0: #060815;
+  --void-1: #0a0e27;
+  --void-2: #12173a;
+  --void-3: #1b2150;
+  --glass-fill: rgba(24, 29, 66, 0.55);
+  --glass-fill-strong: rgba(24, 29, 66, 0.78);
+  --glass-border: rgba(255, 255, 255, 0.09);
+  --glass-border-strong: rgba(255, 255, 255, 0.18);
+
+  --neon-violet: #8b5cf6;
+  --neon-violet-soft: rgba(139, 92, 246, 0.35);
+  --neon-cyan: #22d3ee;
+  --neon-cyan-soft: rgba(34, 211, 238, 0.35);
+  --neon-pink: #f472b6;
+  --neon-pink-soft: rgba(244, 114, 182, 0.35);
+  --neon-amber: #fbbf24;
+  --neon-green: #34d399;
+  --danger: #fb6b6b;
+  --danger-soft: rgba(251, 107, 107, 0.35);
+
+  --text-hi: #f3f5ff;
+  --text-mid: #c3c9ec;
+  --text-low: #838ab5;
+
+  /* ---- Type ---- */
+  --font-display: 'Sora', 'Segoe UI', sans-serif;
+  --font-body: 'Inter', 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Courier New', monospace;
+
+  --fs-display-xl: clamp(2.1rem, 9vw, 3.4rem);
+  --fs-display-lg: clamp(1.5rem, 6vw, 2.1rem);
+  --fs-display-md: clamp(1.1rem, 4.4vw, 1.4rem);
+  --fs-body: 1rem;
+  --fs-small: 0.85rem;
+  --fs-xs: 0.72rem;
+
+  /* ---- Layout ---- */
+  --radius-lg: 26px;
+  --radius-md: 18px;
+  --radius-sm: 12px;
+  --gutter: clamp(16px, 5vw, 28px);
+  --max-width: 560px;
+
+  /* ---- Motion ---- */
+  --ease-snap: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+  --dur-fast: 160ms;
+  --dur-med: 320ms;
+  --dur-slow: 620ms;
+
+  /* ---- Elevation ---- */
+  --shadow-glass: 0 8px 32px rgba(2, 4, 16, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --shadow-glow-violet: 0 0 24px var(--neon-violet-soft);
+  --shadow-glow-cyan: 0 0 24px var(--neon-cyan-soft);
+  --shadow-glow-pink: 0 0 24px var(--neon-pink-soft);
+  --shadow-glow-danger: 0 0 24px var(--danger-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 1ms;
+    --dur-med: 1ms;
+    --dur-slow: 1ms;
+  }
+}

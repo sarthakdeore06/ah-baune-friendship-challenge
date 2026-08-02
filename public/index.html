@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+<title>AH Baune – Friendship Challenge</title>
+<meta name="description" content="A cinematic Friendship Day mission: identify the squad before the timer runs out." />
+<meta name="theme-color" content="#0a0e27" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%230a0e27'/%3E%3Ccircle cx='50' cy='50' r='30' fill='none' stroke='%2322d3ee' stroke-width='4'/%3E%3Ccircle cx='50' cy='50' r='10' fill='%238b5cf6'/%3E%3C/svg%3E">
+
+<link rel="stylesheet" href="css/variables.css" />
+<link rel="stylesheet" href="css/base.css" />
+<link rel="stylesheet" href="css/components.css" />
+<link rel="stylesheet" href="css/animations.css" />
+<link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body>
+
+<!-- Ambient background -->
+<div class="bg-layer" aria-hidden="true">
+  <div class="bg-gradient"></div>
+  <div class="bg-scanlines"></div>
+  <div class="bg-vignette"></div>
+</div>
+<canvas id="particle-canvas" aria-hidden="true"></canvas>
+
+<!-- Toasts -->
+<div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+<!-- FX overlay canvases -->
+<canvas id="fx-canvas" class="fx-canvas" aria-hidden="true"></canvas>
+
+<div class="app-shell" id="app-shell">
+
+  <!-- =========================================================
+       SCREEN 0 — BOOT / LOADING
+  ========================================================= -->
+  <section class="screen is-active" id="screen-boot" data-screen="boot">
+    <div class="boot-emblem">
+      <span class="boot-ring r1"></span>
+      <span class="boot-ring r2"></span>
+      <span class="boot-ring r3"></span>
+      <span class="logo-mark">
+        <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="50" cy="50" r="46" stroke="#22d3ee" stroke-width="3" opacity="0.5"/>
+          <circle cx="50" cy="50" r="30" stroke="#8b5cf6" stroke-width="3"/>
+          <circle cx="50" cy="50" r="9" fill="#f472b6"/>
+        </svg>
+      </span>
+    </div>
+    <h1 class="boot-title">AH&nbsp;BAUNE</h1>
+    <p class="boot-status" id="boot-status">Initializing AH Baune...</p>
+    <div class="boot-bar-track"><div class="boot-bar-fill" id="boot-bar-fill"></div></div>
+  </section>
+
+  <!-- =========================================================
+       SCREEN 1 — START
+  ========================================================= -->
+  <section class="screen" id="screen-start" data-screen="start">
+    <div class="start-hero fade-in">
+      <button class="logo" id="logo-trigger" type="button" aria-label="AH Baune logo, tap 5 times for a surprise">
+        <span class="logo-mark" style="width:38px;height:38px;">
+          <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="50" cy="50" r="46" stroke="#22d3ee" stroke-width="4" opacity="0.6"/>
+            <circle cx="50" cy="50" r="28" stroke="#8b5cf6" stroke-width="4"/>
+            <circle cx="50" cy="50" r="8" fill="#f472b6"/>
+          </svg>
+        </span>
+      </button>
+      <span class="eyebrow">Friendship Day · Field Mission</span>
+      <h1>Friendship<br/>Protocol</h1>
+      <p>10 operatives. 1 timer. Zero chill. Drag every name onto their matching emoji before the squad forgets who you are.</p>
+    </div>
+
+    <div class="card glass fade-in">
+      <div>
+        <label class="field-label" for="player-name">Operative codename</label>
+        <input class="field-input" id="player-name" type="text" maxlength="24" placeholder="e.g. Appu" autocomplete="off" />
+        <p class="field-error" id="name-error"></p>
+      </div>
+      <div class="rules-strip">
+        <span class="rule-chip">⏱ 60 seconds</span>
+        <span class="rule-chip">❤️ 3 lives</span>
+        <span class="rule-chip">🎯 10 targets</span>
+        <span class="rule-chip">⚙️ Medium</span>
+      </div>
+      <button class="btn btn-primary btn-block" id="btn-start" type="button">Start Mission 🚀</button>
+      <button class="btn btn-ghost btn-block" id="btn-view-leaderboard-start" type="button">View Leaderboard 🏆</button>
+    </div>
+
+    <p class="footer-credit">AH BAUNE // FRIENDSHIP DAY BUILD // TAP THE LOGO IF YOU DARE</p>
+  </section>
+
+  <!-- =========================================================
+       SCREEN 2 — GAME
+  ========================================================= -->
+  <section class="screen" id="screen-game" data-screen="game">
+    <div class="hud glass">
+      <div class="hud-stat">
+        <span class="hud-stat-label">Lives</span>
+        <span class="hud-lives" id="hud-lives">
+          <span class="hud-life">❤️</span><span class="hud-life">❤️</span><span class="hud-life">❤️</span>
+        </span>
+      </div>
+      <div class="hud-stat">
+        <span class="hud-stat-label">Time</span>
+        <span class="hud-stat-value hud-timer" id="hud-timer">60</span>
+      </div>
+      <div class="hud-stat">
+        <span class="hud-stat-label">Score</span>
+        <span class="hud-stat-value hud-score-value" id="hud-score">0</span>
+      </div>
+    </div>
+
+    <div class="progress-track"><div class="progress-fill" id="mission-progress"></div></div>
+
+    <p class="tray-label">Drag each name onto its matching operative</p>
+
+    <div class="target-grid stagger" id="target-grid"><!-- targets injected by JS --></div>
+  </section>
+
+  <div class="chip-tray" id="chip-tray"><!-- draggable chips injected by JS --></div>
+
+  <!-- =========================================================
+       SCREEN 3 — RESULTS
+  ========================================================= -->
+  <section class="screen" id="screen-results" data-screen="results">
+    <div class="result-verdict fade-in">
+      <span class="eyebrow" id="result-eyebrow">Mission Debrief</span>
+      <h2 id="result-headline">Nice work, operative.</h2>
+      <p id="result-subline">Here's how the mission went down.</p>
+    </div>
+
+    <div class="stat-grid fade-in">
+      <div class="stat-tile glass"><span class="value" id="stat-score">0</span><span class="label">Score</span></div>
+      <div class="stat-tile glass"><span class="value" id="stat-correct">0/10</span><span class="label">Matched</span></div>
+      <div class="stat-tile glass"><span class="value" id="stat-lives">3</span><span class="label">Lives left</span></div>
+      <div class="stat-tile glass"><span class="value" id="stat-time">0s</span><span class="label">Time</span></div>
+    </div>
+
+    <div class="badge-row fade-in" id="badge-row"></div>
+
+    <div class="card glass fade-in" id="submit-card">
+      <label class="field-label" for="result-name-display">Saving to leaderboard as</label>
+      <input class="field-input" id="result-name-display" type="text" maxlength="24" />
+      <button class="btn btn-primary btn-block" id="btn-submit-score" type="button">Submit Score 📡</button>
+      <p class="field-error" id="submit-status"></p>
+    </div>
+
+    <div class="action-row fade-in">
+      <button class="btn btn-ghost" id="btn-view-leaderboard-results" type="button">Leaderboard 🏆</button>
+      <button class="btn btn-primary" id="btn-replay" type="button">Replay 🔁</button>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SCREEN 4 — LEADERBOARD
+  ========================================================= -->
+  <section class="screen" id="screen-leaderboard" data-screen="leaderboard">
+    <div class="start-hero fade-in" style="align-items:flex-start; text-align:left;">
+      <span class="eyebrow">Top Operatives</span>
+      <h1 style="font-size: var(--fs-display-lg);">Leaderboard</h1>
+    </div>
+
+    <div class="glass" style="padding: 14px;">
+      <div class="lb-list" id="lb-list">
+        <p class="lb-empty">Loading rankings…</p>
+      </div>
+    </div>
+
+    <div class="action-row fade-in">
+      <button class="btn btn-ghost" id="btn-refresh-lb" type="button">Refresh 🔄</button>
+      <button class="btn btn-primary" id="btn-back-home" type="button">Back Home 🏠</button>
+    </div>
+  </section>
+
+</div>
+
+<!-- Easter egg modal -->
+<div class="modal-overlay" id="egg-modal">
+  <div class="modal-card glass">
+    <span class="glyph">🕵️‍♂️</span>
+    <h3>Classified Unlocked</h3>
+    <p id="egg-message">You found the secret protocol. AH Baune salutes your curiosity.</p>
+    <button class="btn btn-primary" id="egg-close">Nice 😎</button>
+  </div>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/particles.js"></script>
+<script src="js/effects.js"></script>
+<script src="js/drag.js"></script>
+<script src="js/leaderboard.js"></script>
+<script src="js/boot.js"></script>
+<script src="js/game.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
